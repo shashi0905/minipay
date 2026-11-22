@@ -43,12 +43,15 @@ public class OrderService {
     /**
      * Create a new order with items.
      * Generates a unique order number and sets initial status to PENDING.
+     * 
+     * @param request Order request details (without userId)
+     * @param userId User ID from gateway authentication
      */
     @Transactional
-    public CreateOrderResponse createOrder(CreateOrderRequest request) {
+    public CreateOrderResponse createOrder(CreateOrderRequest request, String userId) {
         Order order = new Order();
         order.setOrderNumber(generateOrderNumber());
-        order.setUserId(request.userId());
+        order.setUserId(userId);
         order.setTotalAmount(request.totalAmount());
         order.setCurrency(request.currency());
         order.setStatus(OrderStatus.PENDING);
@@ -102,9 +105,13 @@ public class OrderService {
     /**
      * Create a payment for an order.
      * Calls the payment service to create a payment record.
+     * 
+     * @param orderId Order ID
+     * @param idempotencyKey Idempotency key for payment
+     * @param userId User ID from gateway authentication
      */
     @Transactional
-    public CreateOrderResponse createPaymentForOrder(UUID orderId, String idempotencyKey) {
+    public CreateOrderResponse createPaymentForOrder(UUID orderId, String idempotencyKey, String userId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("Order not found with id: " + orderId));
 
@@ -118,13 +125,12 @@ public class OrderService {
         try {
             CreatePaymentRequest paymentRequest = new CreatePaymentRequest(
                     order.getOrderNumber(),
-                    order.getUserId(),
                     order.getTotalAmount(),
                     order.getCurrency()
             );
 
             CreatePaymentResponse paymentResponse = paymentServiceClient
-                    .createPayment(paymentRequest, idempotencyKey)
+                    .createPayment(paymentRequest, idempotencyKey, userId)
                     .block();
 
             if (paymentResponse != null) {

@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("api/payments")
+@RequestMapping("/payments")
 public class PaymentController {
 
     private final PaymentService paymentService;
@@ -28,21 +28,17 @@ public class PaymentController {
     public ResponseEntity<CreatePaymentResponse> createPayment(
             @Valid @RequestBody CreatePaymentRequest request,
             @RequestHeader(value = "Idempotency-Key", required = true) String idempotencyKey,
-            jakarta.servlet.http.HttpServletRequest httpRequest) {
+            @RequestHeader(value = "X-User-Id", required = true) String userId) {
 
-        // Prefer authenticated userId from JWT (set by JwtAuthenticationFilter)
-        Object userIdAttr = httpRequest.getAttribute("userId");
-        String userId = userIdAttr != null ? userIdAttr.toString() : request.userId();
-
+        // userId is provided by api-gateway after JWT validation
         CreatePaymentRequest requestWithIdempotencyKey = new CreatePaymentRequest(
                 request.orderId(),
-                userId,
                 request.amount(),
                 request.currency(),
                 idempotencyKey
         );
 
-        CreatePaymentResponse response = paymentService.createPayment(requestWithIdempotencyKey);
+        CreatePaymentResponse response = paymentService.createPayment(requestWithIdempotencyKey, userId);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);

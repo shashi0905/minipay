@@ -1,4 +1,4 @@
-package com.shashi.minipay.payment.entity;
+package com.shashi.minipay.auth.entity;
 
 /**
  * UserRole defines the roles available in the system.

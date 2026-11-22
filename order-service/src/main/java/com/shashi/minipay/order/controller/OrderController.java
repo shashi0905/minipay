@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("api/orders")
+@RequestMapping("/orders")
 public class OrderController {
 
     private final OrderService orderService;
@@ -26,8 +26,12 @@ public class OrderController {
      * Create a new order.
      */
     @PostMapping
-    public ResponseEntity<CreateOrderResponse> createOrder(@Valid @RequestBody CreateOrderRequest request) {
-        CreateOrderResponse response = orderService.createOrder(request);
+    public ResponseEntity<CreateOrderResponse> createOrder(
+            @Valid @RequestBody CreateOrderRequest request,
+            @RequestHeader(value = "X-User-Id", required = true) String userId) {
+        
+        // userId is provided by api-gateway after JWT validation
+        CreateOrderResponse response = orderService.createOrder(request, userId);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
@@ -67,8 +71,9 @@ public class OrderController {
     @PostMapping("/{orderId}/payment")
     public ResponseEntity<CreateOrderResponse> createPaymentForOrder(
             @PathVariable UUID orderId,
-            @RequestHeader(value = "Idempotency-Key", required = true) String idempotencyKey) {
-        CreateOrderResponse response = orderService.createPaymentForOrder(orderId, idempotencyKey);
+            @RequestHeader(value = "Idempotency-Key", required = true) String idempotencyKey,
+            @RequestHeader(value = "X-User-Id", required = true) String userId) {
+        CreateOrderResponse response = orderService.createPaymentForOrder(orderId, idempotencyKey, userId);
         return ResponseEntity.ok(response);
     }
 

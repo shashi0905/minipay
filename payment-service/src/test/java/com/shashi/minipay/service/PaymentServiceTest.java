@@ -40,7 +40,6 @@ class PaymentServiceTest {
     void setUp() {
         request = new CreatePaymentRequest(
                 "ORD-123",
-                "user-123",
                 new BigDecimal("100.00"),
                 "INR",
                 "idempotency-key-123"
@@ -65,7 +64,7 @@ class PaymentServiceTest {
         when(paymentRepository.save(any(Payment.class))).thenReturn(payment);
 
         // When
-        CreatePaymentResponse response = paymentService.createPayment(request);
+        CreatePaymentResponse response = paymentService.createPayment(request, "user-123");
 
         // Then
         assertNotNull(response);
@@ -82,7 +81,7 @@ class PaymentServiceTest {
         when(paymentRepository.findByIdempotencyKey("idempotency-key-123")).thenReturn(Optional.of(payment));
 
         // When
-        CreatePaymentResponse response = paymentService.createPayment(request);
+        CreatePaymentResponse response = paymentService.createPayment(request, "user-123");
 
         // Then
         assertNotNull(response);

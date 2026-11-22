@@ -1,12 +1,12 @@
-package com.shashi.minipay.payment.service;
+package com.shashi.minipay.auth.service;
 
-import com.shashi.minipay.payment.dto.request.RegisterRequest;
-import com.shashi.minipay.payment.dto.response.AuthResponse;
-import com.shashi.minipay.payment.entity.User;
-import com.shashi.minipay.payment.entity.UserRole;
-import com.shashi.minipay.payment.exception.InvalidCredentialsException;
-import com.shashi.minipay.payment.exception.UserAlreadyExistsException;
-import com.shashi.minipay.payment.repository.UserRepository;
+import com.shashi.minipay.auth.dto.request.RegisterRequest;
+import com.shashi.minipay.auth.dto.response.AuthResponse;
+import com.shashi.minipay.auth.entity.User;
+import com.shashi.minipay.auth.entity.UserRole;
+import com.shashi.minipay.auth.exception.InvalidCredentialsException;
+import com.shashi.minipay.auth.exception.UserAlreadyExistsException;
+import com.shashi.minipay.auth.repository.UserRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 

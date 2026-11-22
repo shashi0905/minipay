@@ -1,4 +1,4 @@
-package com.shashi.minipay.payment.exception;
+package com.shashi.minipay.auth.exception;
 
 /**
  * JwtException - thrown when JWT token operations fail.

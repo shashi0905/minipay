@@ -1,6 +1,6 @@
-package com.shashi.minipay.payment.repository;
+package com.shashi.minipay.auth.repository;
 
-import com.shashi.minipay.payment.entity.User;
+import com.shashi.minipay.auth.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

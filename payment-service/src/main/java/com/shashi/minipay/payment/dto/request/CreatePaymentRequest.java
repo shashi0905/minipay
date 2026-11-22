@@ -11,9 +11,6 @@ public record CreatePaymentRequest(
         @NotBlank
         String orderId,
 
-        @NotBlank
-        String userId,
-
         @NotNull
         @Positive
         BigDecimal amount,

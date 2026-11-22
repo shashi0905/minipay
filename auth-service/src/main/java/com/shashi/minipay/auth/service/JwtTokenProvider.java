@@ -1,7 +1,7 @@
-package com.shashi.minipay.payment.service;
+package com.shashi.minipay.auth.service;
 
-import com.shashi.minipay.payment.entity.User;
-import com.shashi.minipay.payment.exception.JwtException;
+import com.shashi.minipay.auth.entity.User;
+import com.shashi.minipay.auth.exception.JwtException;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -12,7 +12,6 @@ import java.time.Instant;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 
 /**
  * JWT Token Provider Service for token generation and validation.

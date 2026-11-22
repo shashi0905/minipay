@@ -1,16 +1,15 @@
-package com.shashi.minipay.payment.controller;
+package com.shashi.minipay.auth.controller;
 
-import com.shashi.minipay.payment.dto.request.LoginRequest;
-import com.shashi.minipay.payment.dto.request.RegisterRequest;
-import com.shashi.minipay.payment.dto.response.AuthResponse;
-import com.shashi.minipay.payment.service.AuthService;
+import com.shashi.minipay.auth.dto.request.LoginRequest;
+import com.shashi.minipay.auth.dto.request.RegisterRequest;
+import com.shashi.minipay.auth.dto.response.AuthResponse;
+import com.shashi.minipay.auth.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("api/auth")
 public class AuthController {
 
     private final AuthService authService;

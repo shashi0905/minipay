@@ -16,17 +16,18 @@ public class PaymentServiceClient {
 
     public PaymentServiceClient(
             WebClient.Builder webClientBuilder,
-            @Value("${payment.service.base-url:http://localhost:8082}") String paymentServiceBaseUrl
+            @Value("${payment.service.base-url:http://localhost:8081}") String paymentServiceBaseUrl
     ) {
         this.webClient = webClientBuilder
                 .baseUrl(paymentServiceBaseUrl)
                 .build();
     }
 
-    public Mono<CreatePaymentResponse> createPayment(CreatePaymentRequest request, String idempotencyKey) {
+    public Mono<CreatePaymentResponse> createPayment(CreatePaymentRequest request, String idempotencyKey, String userId) {
         return webClient.post()
-                .uri("/api/payments")
+                .uri("/payments")
                 .header("Idempotency-Key", idempotencyKey)
+                .header("X-User-Id", userId)
                 .bodyValue(request)
                 .retrieve()
                 .bodyToMono(CreatePaymentResponse.class)
@@ -44,7 +45,7 @@ public class PaymentServiceClient {
 
     public Mono<CreatePaymentResponse> getPaymentById(String paymentId) {
         return webClient.get()
-                .uri("/api/payments/{paymentId}", paymentId)
+                .uri("/payments/{paymentId}", paymentId)
                 .retrieve()
                 .bodyToMono(CreatePaymentResponse.class)
                 .onErrorMap(WebClientResponseException.NotFound.class, ex ->
@@ -57,7 +58,7 @@ public class PaymentServiceClient {
 
     public Mono<CreatePaymentResponse> processPayment(String paymentId, String paymentMethodId) {
         return webClient.post()
-                .uri("/api/payments/{paymentId}/process?paymentMethodId={paymentMethodId}", paymentId, paymentMethodId)
+                .uri("/payments/{paymentId}/process?paymentMethodId={paymentMethodId}", paymentId, paymentMethodId)
                 .retrieve()
                 .bodyToMono(CreatePaymentResponse.class)
                 .onErrorMap(WebClientResponseException.class, ex -> {

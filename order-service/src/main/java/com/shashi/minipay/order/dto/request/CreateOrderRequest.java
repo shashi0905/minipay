@@ -11,9 +11,6 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public record CreateOrderRequest(
-        @NotBlank
-        String userId,
-
         @NotNull
         @Positive
         BigDecimal totalAmount,

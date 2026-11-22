@@ -1,4 +1,4 @@
-package com.shashi.minipay.payment.entity;
+package com.shashi.minipay.auth.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
