@@ -179,7 +179,15 @@ class JwtAuthenticationFilterTest {
         verify(jwtTokenProvider, times(1)).extractUserId(validToken);
         verify(jwtTokenProvider, times(1)).extractUsername(validToken);
         verify(jwtTokenProvider, times(1)).extractRole(validToken);
-        verify(chain, times(1)).filter(any(ServerWebExchange.class));
+
+        // Verify mutated exchange carries user headers downstream
+        org.mockito.ArgumentCaptor<ServerWebExchange> exchangeCaptor =
+                org.mockito.ArgumentCaptor.forClass(ServerWebExchange.class);
+        verify(chain, times(1)).filter(exchangeCaptor.capture());
+        ServerWebExchange forwarded = exchangeCaptor.getValue();
+        assertEquals("user-123", forwarded.getRequest().getHeaders().getFirst("X-User-Id"));
+        assertEquals("testuser", forwarded.getRequest().getHeaders().getFirst("X-User-Name"));
+        assertEquals("CUSTOMER", forwarded.getRequest().getHeaders().getFirst("X-User-Role"));
     }
 
     @Test

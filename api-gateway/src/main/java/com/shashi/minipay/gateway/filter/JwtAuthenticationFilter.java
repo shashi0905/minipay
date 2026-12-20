@@ -8,6 +8,7 @@ import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
@@ -83,14 +84,16 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
             log.debug("JWT validated for user: {}, role: {}", username, role);
 
             // Add headers for downstream services
-            exchange.getRequest().mutate()
+            ServerHttpRequest mutatedRequest = exchange.getRequest().mutate()
                     .header("X-User-Id", userId)
                     .header("X-User-Name", username)
                     .header("X-User-Role", role)
                     .build();
 
-            // Continue filter chain
-            return chain.filter(exchange);
+            ServerWebExchange mutatedExchange = exchange.mutate().request(mutatedRequest).build();
+
+            // Continue filter chain with mutated exchange
+            return chain.filter(mutatedExchange);
 
         } catch (GatewayJwtException e) {
             log.error("JWT validation error: {}", e.getMessage());
