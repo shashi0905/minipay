@@ -1,6 +1,6 @@
 package com.shashi.minipay.fulfillment.consumer;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.shashi.minipay.fulfillment.event.OrderPaidEvent;
 import com.shashi.minipay.fulfillment.service.OrderFulfillmentService;
 import org.slf4j.Logger;
@@ -14,18 +14,18 @@ public class OrderPaidEventConsumer {
     private static final Logger log = LoggerFactory.getLogger(OrderPaidEventConsumer.class);
 
     private final OrderFulfillmentService fulfillmentService;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper jsonMapper;
 
-    public OrderPaidEventConsumer(OrderFulfillmentService fulfillmentService, ObjectMapper objectMapper) {
+    public OrderPaidEventConsumer(OrderFulfillmentService fulfillmentService, JsonMapper jsonMapper) {
         this.fulfillmentService = fulfillmentService;
-        this.objectMapper = objectMapper;
+        this.jsonMapper = jsonMapper;
     }
 
     @RabbitListener(queues = "${rabbitmq.queue.order-paid}")
     public void handleOrderPaidEvent(String message) {
         try {
             log.info("Received OrderPaidEvent: {}", message);
-            OrderPaidEvent event = objectMapper.readValue(message, OrderPaidEvent.class);
+            OrderPaidEvent event = jsonMapper.readValue(message, OrderPaidEvent.class);
             fulfillmentService.createFulfillment(event);
             log.info("Successfully processed OrderPaidEvent for order: {}", event.orderNumber());
         } catch (Exception e) {

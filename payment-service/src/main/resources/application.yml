@@ -2,7 +2,7 @@ spring:
   application:
     name: payment-service
   datasource:
-    url: jdbc:postgresql://localhost:5432/minipay_payment
+    url: jdbc:postgresql://localhost:5432/minipay_payments
     username: postgres
     password: postgres
   jpa:
