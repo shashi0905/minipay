@@ -33,11 +33,12 @@ public class PaymentService {
      * Otherwise, create a new payment in CREATED status.
      * 
      * @param request Payment request details (without userId)
+     * @param idempotencyKey Idempotency key from the Idempotency-Key header
      * @param userId User ID from gateway authentication
      */
-    public CreatePaymentResponse createPayment(CreatePaymentRequest request, String userId) {
+    public CreatePaymentResponse createPayment(CreatePaymentRequest request, String idempotencyKey, String userId) {
         // Check for idempotency - if payment with this key already exists, return it
-        var existingPayment = paymentRepository.findByIdempotencyKey(request.idempotencyKey());
+        var existingPayment = paymentRepository.findByIdempotencyKey(idempotencyKey);
         if (existingPayment.isPresent()) {
             return toResponse(existingPayment.get());
         }
@@ -48,7 +49,7 @@ public class PaymentService {
         payment.setUserId(userId);
         payment.setAmount(request.amount());
         payment.setCurrency(request.currency());
-        payment.setIdempotencyKey(request.idempotencyKey());
+        payment.setIdempotencyKey(idempotencyKey);
         payment.setStatus(PaymentStatus.CREATED);
 
         Instant now = Instant.now();

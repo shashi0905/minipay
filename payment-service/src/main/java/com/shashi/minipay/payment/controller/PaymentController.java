@@ -30,15 +30,8 @@ public class PaymentController {
             @RequestHeader(value = "Idempotency-Key", required = true) String idempotencyKey,
             @RequestHeader(value = "X-User-Id", required = true) String userId) {
 
-        // userId is provided by api-gateway after JWT validation
-        CreatePaymentRequest requestWithIdempotencyKey = new CreatePaymentRequest(
-                request.orderId(),
-                request.amount(),
-                request.currency(),
-                idempotencyKey
-        );
-
-        CreatePaymentResponse response = paymentService.createPayment(requestWithIdempotencyKey, userId);
+        // userId and idempotencyKey are provided by api-gateway after JWT validation
+        CreatePaymentResponse response = paymentService.createPayment(request, idempotencyKey, userId);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);

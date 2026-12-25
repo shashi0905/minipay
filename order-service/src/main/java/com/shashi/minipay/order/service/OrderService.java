@@ -124,7 +124,7 @@ public class OrderService {
 
         try {
             CreatePaymentRequest paymentRequest = new CreatePaymentRequest(
-                    order.getOrderNumber(),
+                    orderId,
                     order.getTotalAmount(),
                     order.getCurrency()
             );
