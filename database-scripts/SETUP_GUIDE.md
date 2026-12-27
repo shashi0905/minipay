@@ -31,6 +31,9 @@ psql -U postgres -f database-scripts/standalone/init_databases.sql
 ### Step 2: Create Schemas and Tables
 
 ```bash
+# Create auth service schema and tables
+psql -U postgres -d minipay_auth -f database-scripts/standalone/create_auth_schema.sql
+
 # Create order service schema and tables
 psql -U postgres -d minipay_order -f database-scripts/standalone/create_order_schema.sql
 
@@ -41,6 +44,9 @@ psql -U postgres -d minipay_payment -f database-scripts/standalone/create_paymen
 ### Step 3: Insert Dummy Data
 
 ```bash
+# Insert dummy data for auth service
+psql -U postgres -d minipay_auth -f database-scripts/standalone/insert_auth_dummy_data.sql
+
 # Insert dummy data for order service
 psql -U postgres -d minipay_order -f database-scripts/standalone/insert_order_dummy_data.sql
 
@@ -51,6 +57,9 @@ psql -U postgres -d minipay_payment -f database-scripts/standalone/insert_paymen
 ### Step 4: Verify Setup
 
 ```bash
+# Check auth service tables
+psql -U postgres -d minipay_auth -c "\dt auth.*"
+
 # Check order service tables
 psql -U postgres -d minipay_order -c "\dt orders.*"
 
@@ -58,8 +67,9 @@ psql -U postgres -d minipay_order -c "\dt orders.*"
 psql -U postgres -d minipay_payment -c "\dt payment.*"
 
 # Verify data
+psql -U postgres -d minipay_auth -c "SELECT * FROM auth.users LIMIT 5;"
 psql -U postgres -d minipay_order -c "SELECT * FROM orders.orders LIMIT 5;"
-psql -U postgres -d minipay_payment -c "SELECT * FROM payment.users LIMIT 5;"
+psql -U postgres -d minipay_payment -c "SELECT * FROM payment.payments LIMIT 5;"
 ```
 
 ---
@@ -86,6 +96,10 @@ Add to each service's `pom.xml`:
 Copy the migration files to each service's resources directory:
 
 ```bash
+# Auth Service
+cp database-scripts/flyway/auth-service/V1__Create_Auth_Schema.sql auth-service/src/main/resources/db/migration/
+cp database-scripts/flyway/auth-service/V2__Insert_Auth_Dummy_Data.sql auth-service/src/main/resources/db/migration/
+
 # Order Service
 cp database-scripts/flyway/order-service/V1__Create_Orders_Schema.sql order-service/src/main/resources/db/migration/
 cp database-scripts/flyway/order-service/V2__Insert_Order_Dummy_Data.sql order-service/src/main/resources/db/migration/
@@ -98,6 +112,19 @@ cp database-scripts/flyway/payment-service/V2__Insert_Payment_Dummy_Data.sql pay
 ### Step 3: Configure Flyway
 
 Update `application.yml` in each service:
+
+**Auth Service (`auth-service/src/main/resources/application.yml`):**
+```yaml
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate  # Change from 'update' to 'validate'
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    schemas: auth
+```
 
 **Order Service (`order-service/src/main/resources/application.yml`):**
 ```yaml
@@ -136,6 +163,10 @@ psql -U postgres -f database-scripts/standalone/init_databases.sql
 Flyway will automatically run the migrations when you start the applications:
 
 ```bash
+# Start auth service
+cd auth-service
+mvn spring-boot:run
+
 # Start order service
 cd order-service
 mvn spring-boot:run
@@ -180,7 +211,7 @@ hashed = bcrypt.hashpw(password, bcrypt.gensalt())
 print(hashed.decode())
 ```
 
-Update the `insert_payment_dummy_data.sql` file with the generated hashes.
+Update the `insert_auth_dummy_data.sql` file with the generated hashes.
 
 ---
 
@@ -199,6 +230,7 @@ If you get "schema already exists" errors, the scripts use `IF NOT EXISTS` so th
 
 ```bash
 # Drop and recreate databases (CAUTION: This deletes all data!)
+psql -U postgres -c "DROP DATABASE IF EXISTS minipay_auth;"
 psql -U postgres -c "DROP DATABASE IF EXISTS minipay_order;"
 psql -U postgres -c "DROP DATABASE IF EXISTS minipay_payment;"
 psql -U postgres -f database-scripts/standalone/init_databases.sql
@@ -218,10 +250,12 @@ If you get permission errors, ensure your PostgreSQL user has the necessary priv
 
 ```sql
 -- Grant all privileges on database
+GRANT ALL PRIVILEGES ON DATABASE minipay_auth TO postgres;
 GRANT ALL PRIVILEGES ON DATABASE minipay_order TO postgres;
 GRANT ALL PRIVILEGES ON DATABASE minipay_payment TO postgres;
 
 -- Grant all privileges on schema
+GRANT ALL ON SCHEMA auth TO postgres;
 GRANT ALL ON SCHEMA orders TO postgres;
 GRANT ALL ON SCHEMA payment TO postgres;
 ```
@@ -232,21 +266,21 @@ GRANT ALL ON SCHEMA payment TO postgres;
 
 After setup, verify the databases are working:
 
-### Test Order Service
+### Test Auth Service
 
 ```bash
-curl -X GET http://localhost:8083/api/orders/user/testuser
-```
-
-### Test Payment Service
-
-```bash
-curl -X POST http://localhost:8081/api/auth/login \
+curl -X POST http://localhost:8082/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{
     "usernameOrEmail": "testuser",
     "password": "Password123"
   }'
+```
+
+### Test Order Service
+
+```bash
+curl -X GET http://localhost:8083/api/orders/user/550e8400-e29b-41d4-a716-446655440001
 ```
 
 ---
